@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>validate-email</title>
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <img src="/img/icons8-email-48.png" alt="">
+                <span>iValidate</span></div>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/">About</a></li>
+                <li><a href="/">Contact</a></li>
+
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            <h2>Email Validator</h2>
+            <input type="email" id="username" placeholder="Enter your email">
+            <br><br>
+            <button class="button" id="submitbtn">Validate</button>
+            <button class="button" id="resetbtn">Reset</button>
+
+            <div id="resultcont">
+                <h2>Result</h2>
+                <div id="loading" style="display: none; margin: 10px 0;">
+                    <img src="loading.gif" alt="Loading..." width="50">
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                let submitbtn = document.getElementById("submitbtn");
+                let resetbtn = document.getElementById("resetbtn");
+                let username = document.getElementById("username");
+                let resultContainer = document.getElementById("resultcont");
+                let loadingGif = document.getElementById("loading");
+
+                // Hide reset button explicitly at page load/reload
+                resetbtn.style.display = "none";
+
+                submitbtn.addEventListener("click", async() => {
+                    let email = username.value.trim();
+
+                    if (!email) {
+                        resultContainer.innerHTML = "<div style='color: red;'>Please enter an email address.</div>";
+                        return;
+                    }
+
+                    loadingGif.style.display = "block";
+                    resultContainer.innerHTML = `<h2>Result</h2><div id="loading" style="margin: 10px 0;"><img src="loading.gif" alt="Loading..." width="50"></div>`;
+
+                    let key = "ema_live_K7OeeuxI2hkEyPHFzf1Y4k8LpzlT9feMnufAM7us";
+                    let url = `https://api.emailvalidation.io/v1/info?apikey=${key}&email=${email}`;
+
+                    try {
+                        let res = await fetch(url);
+                        let result = await res.json();
+
+                        let str = `<h2>Result</h2>`;
+                        for (let key of Object.keys(result)) {
+                            if (result[key] !== "" && result[key] !== " ") {
+                                str += `<div><strong>${key}</strong>: ${result[key] ?? 'N/A'}</div>`;
+                            }
+                        }
+
+                        resultContainer.innerHTML = str;
+                        resetbtn.style.display = "inline-block";
+                    } catch (error) {
+                        console.error(error);
+                        resultContainer.innerHTML = "<div style='color: red;'>Error fetching data. Please try again.</div>";
+                    } finally {
+                        loadingGif.style.display = "none";
+                    }
+                });
+
+                resetbtn.addEventListener("click", () => {
+                    username.value = "";
+                    resultContainer.innerHTML = `<h2>Result</h2>`;
+                    loadingGif.style.display = "none";
+                    resetbtn.style.display = "none";
+                });
+            });
+        </script>
+
+
+    </main>
+    <footer>
+        copyright iValidate.com | All rights reserved
+    </footer>
+</body>
+
+</html>
